@@ -776,7 +776,7 @@ async function initAnalyticsPage() {
         day.setDate(day.getDate() - offset);
         buckets.push({
           key: localDateKey(day),
-          label: day.toLocaleDateString(undefined, { month: "short", day: "2-digit" }),
+          label: day.toLocaleDateString("nb-NO", { month: "short", day: "2-digit" }),
           count: 0
         });
       }
@@ -1071,7 +1071,7 @@ async function initTicketDetailPage() {
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Publiserer...";
+    submitBtn.textContent = "Sender...";
     try {
       const { response, data } = await apiFetch(`/tickets/${ticketId}/comments`, {
         method: "POST",
@@ -1086,7 +1086,7 @@ async function initTicketDetailPage() {
       showMessage(commentMessage, error.message, "error");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Publiser kommentar";
+      submitBtn.textContent = "Send svar";
     }
   });
 

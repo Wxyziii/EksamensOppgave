@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html class="dark" lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>FAQ - SupportCenter</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              background: "#09090B",
+              surface: "#09090B",
+              "surface-dim": "#09090B",
+              "surface-variant": "#27272A",
+              "surface-container": "#18181B",
+              "surface-container-high": "#202023",
+              "surface-container-highest": "#2D2D30",
+              "on-surface": "#F4F4F5",
+              "on-surface-variant": "#94A3B8",
+              "outline-variant": "#27272A",
+              primary: "#3B82F6"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .faq-image {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(24, 24, 27, 0.45);
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface antialiased min-h-screen">
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/50">
+      <a href="/dashboard.html" class="flex items-center gap-3">
+        <span class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1">help</span>
+        </span>
+        <span class="text-xl font-bold tracking-tight text-white">SupportCenter</span>
+      </a>
+      <div class="flex items-center gap-5 text-sm font-semibold">
+        <a href="/dashboard.html" class="text-on-surface-variant hover:text-white transition-colors">Dashbord</a>
+        <a href="/index.html" class="text-on-surface-variant hover:text-white transition-colors">Innlogging</a>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 pt-24 pb-10">
+      <section class="bg-surface-container rounded-2xl border border-outline-variant/40 shadow-xl p-7">
+        <div class="mb-6">
+          <h1 class="text-3xl font-bold text-white tracking-tight">Ofte stilte spørsmål (FAQ)</h1>
+          <p class="text-on-surface-variant text-sm mt-2">
+            Her finner du svar på de vanligste spørsmålene om supportsystemet.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <details class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl p-4">
+            <summary class="cursor-pointer font-semibold">Hvordan oppretter jeg en ny sak?</summary>
+            <p class="mt-3 text-sm text-on-surface-variant">
+              Gå til dashbordet, fyll ut emne, prioritet og melding i skjemaet <strong>Opprett sak</strong>, og trykk <strong>Send inn sak</strong>.
+            </p>
+            <img
+              src="/images/lageSak.png"
+              alt="Eksempel på hvordan du oppretter en ny sak"
+              class="faq-image mt-4 rounded-lg w-full object-cover"
+            />
+          </details>
+
+          <details class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl p-4">
+            <summary class="cursor-pointer font-semibold">Hva betyr statusene Åpen, Under arbeid og Løst?</summary>
+            <p class="mt-3 text-sm text-on-surface-variant">
+              <strong>Åpen</strong> betyr at saken er registrert. <strong>Under arbeid</strong> betyr at en administrator jobber med den.
+              <strong>Løst</strong> betyr at saken er ferdigbehandlet.
+            </p>
+            <img
+              src="/images/Status.png"
+              alt="Oversikt over saksstatuser"
+              class="faq-image mt-4 rounded-lg w-full object-cover"
+            />
+          </details>
+
+          <details class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl p-4">
+            <summary class="cursor-pointer font-semibold">Hvordan ser jeg egne saker?</summary>
+            <p class="mt-3 text-sm text-on-surface-variant">
+              Åpne siden <strong>Saker</strong> i menyen. Der ser du alle sakene dine med oppdatert status og prioritet.
+            </p>
+            <img
+              src="/images/MineSaker.png"
+              alt="Oversikt over brukerens egne saker"
+              class="faq-image mt-4 rounded-lg w-full object-cover"
+            />
+          </details>
+
+          <details class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl p-4">
+            <summary class="cursor-pointer font-semibold">Kan jeg legge til kommentarer i en sak?</summary>
+            <p class="mt-3 text-sm text-on-surface-variant">
+              Ja. Åpne saksdetaljen og bruk feltet <strong>Svar</strong> for å sende en kommentar til samtalen.
+            </p>
+            <img
+              src="/images/LeggeTilKomentar.png"
+              alt="Eksempel på å legge til kommentar i en sak"
+              class="faq-image mt-4 rounded-lg w-full object-cover"
+            />
+          </details>
+
+          <details class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl p-4">
+            <summary class="cursor-pointer font-semibold">Hvordan logger jeg ut?</summary>
+            <p class="mt-3 text-sm text-on-surface-variant">
+              Bruk knappen <strong>Logg ut</strong> øverst til høyre på de interne sidene.
+            </p>
+            <img
+              src="/images/LoggeUt.png"
+              alt="Plassering av knappen for å logge ut"
+              class="faq-image mt-4 rounded-lg w-full object-cover"
+            />
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
