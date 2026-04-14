@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html class="dark" lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>SupportCenter administratordashbord</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              background: "#09090B",
+              surface: "#09090B",
+              "surface-dim": "#09090B",
+              "surface-variant": "#27272A",
+              "surface-container": "#18181B",
+              "surface-container-high": "#202023",
+              "surface-container-highest": "#2D2D30",
+              "on-surface": "#F4F4F5",
+              "on-surface-variant": "#94A3B8",
+              "outline-variant": "#27272A"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .glass-panel {
+        background: rgba(24, 24, 27, 0.4);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .stats-card {
+        background: linear-gradient(145deg, rgba(39, 39, 42, 0.3) 0%, rgba(24, 24, 27, 0.3) 100%);
+      }
+
+      .message {
+        display: none;
+        margin: 12px 24px 0;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .message.show {
+        display: block;
+      }
+
+      .message.success {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: #86efac;
+      }
+
+      .message.error {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+      }
+
+      .role-admin {
+        background: rgba(34, 211, 238, 0.15);
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        color: #67e8f9;
+      }
+
+      .role-user {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.35);
+        color: #c7d2fe;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface antialiased overflow-hidden">
+    <header
+      class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/50"
+    >
+      <div class="flex items-center gap-10">
+        <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1"
+              >confirmation_number</span
+            >
+          </span>
+          SupportCenter
+        </span>
+        <nav class="hidden md:flex items-center space-x-1">
+          <span class="text-on-surface-variant hover:text-white transition-colors px-3 py-2 rounded-md cursor-pointer text-sm font-medium"
+            >Støtte</span
+          >
+          <span class="text-white bg-surface-variant/50 px-3 py-2 rounded-md cursor-pointer text-sm font-semibold"
+            >Dashbord</span
+          >
+          <span class="text-on-surface-variant hover:text-white transition-colors px-3 py-2 rounded-md cursor-pointer text-sm font-medium"
+            >Lag</span
+          >
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:block text-right">
+          <p id="userInfo" class="m-0 text-sm font-semibold text-white"></p>
+          <span id="roleBadge" class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"></span>
+        </div>
+        <button id="logoutBtn" class="bg-white text-black px-3 py-2 rounded-lg hover:bg-zinc-200 transition-all text-xs font-bold">
+          Logg ut
+        </button>
+      </div>
+    </header>
+
+    <aside class="fixed left-0 top-16 bottom-0 w-64 flex flex-col py-6 bg-surface-dim border-r border-outline-variant/50 text-sm">
+      <div class="px-6 mb-8">
+        <div class="flex items-center gap-3 p-3 bg-surface-container rounded-xl border border-outline-variant/30">
+          <div
+            class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20"
+          >
+            <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1">terminal</span>
+          </div>
+          <div>
+            <div class="font-bold text-white leading-tight">Admin-drift</div>
+            <div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">L3-støtte</div>
+          </div>
+        </div>
+      </div>
+      <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 bg-blue-500/10 text-blue-400 px-4 py-2.5 rounded-lg font-semibold transition-all" href="/dashboard.html">
+          <span class="material-symbols-outlined text-[20px]">dashboard</span>
+          <span>Dashbord</span>
+        </a>
+        <a class="flex items-center gap-3 text-on-surface-variant px-4 py-2.5 rounded-lg hover:bg-surface-variant/50 hover:text-white transition-all" href="/tickets.html">
+          <span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+          <span>Saker</span>
+        </a>
+        <a class="flex items-center gap-3 text-on-surface-variant px-4 py-2.5 rounded-lg hover:bg-surface-variant/50 hover:text-white transition-all" href="/analytics.html">
+          <span class="material-symbols-outlined text-[20px]">analytics</span>
+          <span>Analyse</span>
+        </a>
+      </nav>
+      <div class="mt-auto px-4 py-4">
+        <div class="bg-surface-container-high/50 rounded-2xl p-4 border border-outline-variant/30">
+          <div class="flex justify-between items-end mb-2">
+            <div class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Vaktfremdrift</div>
+            <div class="text-[11px] font-bold text-white">65%</div>
+          </div>
+          <div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+            <div class="bg-blue-500 h-full w-[65%] rounded-full shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+          </div>
+          <div class="text-[10px] text-on-surface-variant mt-2 font-medium">5,2 t av 8 t gjenstår</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ml-64 mt-16 p-8 h-[calc(100vh-64px)] overflow-y-auto bg-surface">
+      <div class="flex justify-between items-end mb-8 gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-white tracking-tight mb-1">Tjenesteoversikt</h1>
+          <p id="dashboardSubtitle" class="text-on-surface-variant text-sm font-medium">
+            Sanntidsovervåking av saker og køstyring
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <button
+            id="refreshBtn"
+            class="flex items-center gap-2 bg-surface-container-high border border-outline-variant/50 px-4 py-2.5 rounded-lg text-on-surface hover:bg-surface-variant transition-all text-sm font-semibold"
+          >
+            <span class="material-symbols-outlined text-[18px]">refresh</span>
+            <span>Oppdater</span>
+          </button>
+          <button
+            id="toggleCreateBtn"
+            class="flex items-center gap-2 bg-white text-black px-4 py-2.5 rounded-lg hover:bg-zinc-200 transition-all text-sm font-bold shadow-lg shadow-white/5"
+          >
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Manuell sak</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="statsGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"></section>
+
+      <section id="submitCard" class="glass-panel rounded-2xl border border-outline-variant/30 p-6 mb-8">
+        <h2 class="text-lg font-bold text-white mb-4">Opprett sak</h2>
+        <form id="ticketForm" novalidate>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-on-surface-variant mb-2" for="subject">Emne</label>
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                maxlength="120"
+                placeholder="Bærbar PC kan ikke koble til Wi-Fi"
+                class="w-full bg-surface-container text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                required
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-on-surface-variant mb-2" for="priority">Prioritet</label>
+              <select
+                id="priority"
+                name="priority"
+                class="w-full bg-surface-container text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="low">Lav</option>
+                <option value="medium" selected>Middels</option>
+                <option value="high">Høy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="block text-sm font-semibold text-on-surface-variant mb-2" for="message">Melding</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              maxlength="2000"
+              placeholder="Beskriv hva som skjedde, hva du allerede har prøvd, og hvor problemet oppstår."
+              class="w-full bg-surface-container text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              required
+            ></textarea>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <button id="submitBtn" type="submit" class="bg-white text-black px-4 py-2 rounded-lg hover:bg-zinc-200 transition-all text-sm font-bold">
+              Send inn sak
+            </button>
+          </div>
+          <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/30 shadow-xl">
+        <div class="px-6 py-5 border-b border-outline-variant/30 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="font-bold text-lg text-white">Aktiv kø</h2>
+            <div class="flex items-center gap-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> Haster</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Prioritet</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Standard</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Søk etter emne, melding, innsender..."
+              class="min-w-[260px] bg-surface-variant/40 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500/50 outline-none"
+            />
+            <select id="queueFilter" class="bg-surface-variant/40 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 text-sm">
+              <option value="all">Alle køer</option>
+              <option value="mine">Tildelt meg</option>
+              <option value="unassigned">Ikke tildelt</option>
+              <option value="open">Åpen</option>
+              <option value="resolved">Løst</option>
+            </select>
+            <select id="statusFilter" class="bg-surface-variant/40 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 text-sm">
+              <option value="">Alle statuser</option>
+              <option value="open">Åpen</option>
+              <option value="in_progress">Under arbeid</option>
+              <option value="resolved">Løst</option>
+            </select>
+            <select id="priorityFilter" class="bg-surface-variant/40 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2 text-sm">
+              <option value="">Alle prioriteter</option>
+              <option value="high">Høy</option>
+              <option value="medium">Middels</option>
+              <option value="low">Lav</option>
+            </select>
+            <button id="resetFiltersBtn" type="button" class="bg-surface-container-high border border-outline-variant/50 px-3 py-2 rounded-lg text-on-surface text-sm font-semibold">
+              Nullstill
+            </button>
+          </div>
+        </div>
+
+        <p id="ticketsMessage" class="message" role="status" aria-live="polite"></p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="text-[10px] font-bold text-on-surface-variant bg-surface-container-high/50 uppercase tracking-[0.1em]">
+              <tr>
+                <th class="px-6 py-4">Saksdetalj</th>
+                <th class="px-6 py-4">Status</th>
+                <th class="px-6 py-4">Prioritet</th>
+                <th class="px-6 py-4">Kunde</th>
+                <th class="px-6 py-4 text-right">Handlinger</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsList" class="divide-y divide-outline-variant/20"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
+        <section class="lg:col-span-2 bg-surface-container rounded-2xl p-6 border border-outline-variant/30">
+          <div class="flex justify-between items-center mb-8">
+            <div>
+              <h3 class="font-bold text-white">Saksvolum</h3>
+              <p class="text-[11px] font-medium text-on-surface-variant mt-0.5">Fordeling de siste 24 timene</p>
+            </div>
+            <select class="bg-surface-container-high border border-outline-variant/50 rounded-lg text-[11px] font-bold py-1.5 px-3 text-white uppercase tracking-wider">
+              <option>Siste 24 timer</option>
+              <option>Siste 7 dager</option>
+            </select>
+          </div>
+          <div class="h-44 w-full flex items-end gap-3 justify-between px-2">
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[40%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[65%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[35%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[80%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[55%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/40 rounded-t-md h-[95%] border-t-2 border-blue-500/60"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[70%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[45%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[30%] border-t-2 border-blue-500/40"></div>
+            <div class="flex-1 bg-blue-500/20 rounded-t-md h-[60%] border-t-2 border-blue-500/40"></div>
+          </div>
+        </section>
+
+        <section class="bg-surface-container rounded-2xl p-6 border border-outline-variant/30">
+          <h3 class="font-bold text-white mb-6">Nylig aktivitet</h3>
+          <div class="space-y-4 text-sm">
+            <p class="text-on-surface-variant">Direkte aktivitetsfeed er tilgjengelig på hver saksdetaljside.</p>
+            <a href="/ticket/1" class="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 font-semibold">Åpne en sakstidslinje</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

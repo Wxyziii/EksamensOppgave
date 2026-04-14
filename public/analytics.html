@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html class="dark" lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>SupportCenter analysedashbord</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              background: "#09090B",
+              surface: "#09090B",
+              "surface-container-lowest": "#09090B",
+              "surface-container-low": "#09090B",
+              "surface-container": "#18181B",
+              "surface-container-high": "#202023",
+              "surface-container-highest": "#2D2D30",
+              "surface-variant": "#27272A",
+              "on-surface": "#F4F4F5",
+              "on-surface-variant": "#94A3B8",
+              "outline-variant": "#27272A",
+              primary: "#3B82F6",
+              error: "#EF4444"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .sidebar-active {
+        background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0) 100%);
+      }
+    </style>
+  </head>
+  <body class="bg-background text-on-surface antialiased overflow-hidden">
+    <header
+      class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-container-lowest border-b border-outline-variant shadow-sm"
+    >
+      <div class="flex items-center gap-8">
+        <a href="/dashboard.html" class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-xl">shield</span>
+          </div>
+          SupportCenter
+        </a>
+      </div>
+      <div class="flex items-center gap-4">
+        <p id="analyticsUserInfo" class="hidden sm:block text-sm font-semibold text-white"></p>
+        <button
+          id="analyticsLogoutBtn"
+          class="bg-white text-black px-3 py-2 rounded-lg hover:bg-zinc-200 transition-all text-xs font-bold"
+        >
+          Logg ut
+        </button>
+      </div>
+    </header>
+
+    <div class="flex h-screen pt-16">
+      <aside
+        class="fixed left-0 top-16 bottom-0 w-64 flex flex-col py-6 bg-surface-container-lowest border-r border-outline-variant text-sm font-medium"
+      >
+        <div class="px-6 mb-8">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant font-bold opacity-60">Ledelse</div>
+        </div>
+        <nav class="flex-1">
+          <a
+            class="flex items-center gap-3 text-on-surface-variant px-6 py-3 hover:bg-surface-container hover:text-on-surface transition-all duration-200"
+            href="/dashboard.html"
+          >
+            <span class="material-symbols-outlined">dashboard</span>
+            Dashbord
+          </a>
+          <a
+            class="flex items-center gap-3 text-on-surface-variant px-6 py-3 hover:bg-surface-container hover:text-on-surface transition-all duration-200"
+            href="/tickets.html"
+          >
+            <span class="material-symbols-outlined">confirmation_number</span>
+            Saker
+          </a>
+          <a
+            class="flex items-center gap-3 sidebar-active text-primary border-r-4 border-primary px-6 py-3 transition-all duration-200"
+            href="/analytics.html"
+          >
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">analytics</span>
+            Analyse
+          </a>
+        </nav>
+        <div class="mt-auto px-6">
+          <div class="bg-surface-container rounded-xl p-4 border border-outline-variant">
+            <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold mb-3">Ukesmål</div>
+            <div class="flex justify-between items-end mb-2">
+              <span id="analyticsGoalPercent" class="text-xl font-bold text-on-surface">0%</span>
+                <span id="analyticsGoalText" class="text-[10px] text-on-surface-variant">0/0 løst</span>
+            </div>
+            <div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+              <div id="analyticsGoalBar" class="h-full bg-primary" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main id="analyticsRoot" class="ml-64 flex-1 overflow-y-auto p-8 bg-surface">
+        <div class="flex justify-between items-end mb-10">
+          <div>
+            <h1 class="text-3xl font-extrabold text-on-surface tracking-tight">Supportanalyse</h1>
+            <p class="text-on-surface-variant mt-1">Sanntidsoversikt over ytelsen i supportarbeidet.</p>
+          </div>
+          <div class="flex gap-3">
+            <button
+              id="analyticsRefreshBtn"
+              class="bg-surface-container border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-2 text-on-surface"
+            >
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              Oppdater
+            </button>
+          </div>
+        </div>
+
+        <p id="analyticsMessage" class="hidden text-sm font-semibold rounded-lg px-4 py-3 mb-6"></p>
+
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-12 md:col-span-3 bg-surface-container p-6 rounded-xl border border-outline-variant shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-2 bg-primary/10 rounded-lg">
+                <span class="material-symbols-outlined text-primary">history</span>
+              </div>
+            </div>
+            <div class="text-[11px] uppercase tracking-[0.1em] text-on-surface-variant font-bold">Snitt løsningstid</div>
+            <div id="analyticsKpiAvgResolution" class="text-2xl font-black text-on-surface mt-1">0 t 0 min</div>
+          </div>
+
+          <div class="col-span-12 md:col-span-3 bg-surface-container p-6 rounded-xl border border-outline-variant shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-2 bg-primary/10 rounded-lg">
+                <span class="material-symbols-outlined text-primary">confirmation_number</span>
+              </div>
+            </div>
+            <div class="text-[11px] uppercase tracking-[0.1em] text-on-surface-variant font-bold">Totalt antall saker</div>
+            <div id="analyticsKpiTotalTickets" class="text-2xl font-black text-on-surface mt-1">0</div>
+          </div>
+
+          <div class="col-span-12 md:col-span-3 bg-surface-container p-6 rounded-xl border border-outline-variant shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-2 bg-primary/10 rounded-lg">
+                <span class="material-symbols-outlined text-primary">task_alt</span>
+              </div>
+            </div>
+            <div class="text-[11px] uppercase tracking-[0.1em] text-on-surface-variant font-bold">Løsningsgrad</div>
+            <div id="analyticsKpiResolvedRate" class="text-2xl font-black text-on-surface mt-1">0%</div>
+          </div>
+
+          <div class="col-span-12 md:col-span-3 bg-surface-container p-6 rounded-xl border border-outline-variant shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-2 bg-primary/10 rounded-lg">
+                <span class="material-symbols-outlined text-primary">inbox</span>
+              </div>
+            </div>
+            <div class="text-[11px] uppercase tracking-[0.1em] text-on-surface-variant font-bold">Åpne saker</div>
+            <div id="analyticsKpiOpenTickets" class="text-2xl font-black text-on-surface mt-1">0</div>
+          </div>
+
+          <div class="col-span-12 md:col-span-8 bg-surface-container p-8 rounded-xl border border-outline-variant h-[450px] flex flex-col">
+            <div class="flex justify-between items-center mb-8">
+               <h3 class="text-lg font-bold text-on-surface">Saksvolum (siste 12 dager)</h3>
+            </div>
+            <div id="analyticsVolumeBars" class="flex-1 flex items-end justify-between gap-3 px-2"></div>
+            <div id="analyticsVolumeLabels" class="flex justify-between pt-6 text-[10px] font-bold text-on-surface-variant/60 tracking-[0.2em]"></div>
+          </div>
+
+          <div class="col-span-12 md:col-span-4 bg-surface-container p-8 rounded-xl border border-outline-variant h-[450px] flex flex-col">
+             <h3 class="text-lg font-bold text-on-surface mb-8">Saker etter prioritet</h3>
+            <div class="flex-1 flex flex-col items-center justify-center">
+              <div id="analyticsPriorityDonut" class="relative w-48 h-48 mb-8 rounded-full">
+                <div class="absolute inset-5 rounded-full bg-surface-container flex flex-col items-center justify-center border border-outline-variant">
+                  <span id="analyticsPriorityTotal" class="text-3xl font-black text-on-surface">0</span>
+                   <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Totalt</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 w-full gap-3">
+                <div class="flex items-center justify-between text-xs">
+                   <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-400"></span>Høy</span>
+                  <span id="analyticsPriorityHigh" class="text-on-surface-variant">0</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                   <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Middels</span>
+                  <span id="analyticsPriorityMedium" class="text-on-surface-variant">0</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                   <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-400"></span>Lav</span>
+                  <span id="analyticsPriorityLow" class="text-on-surface-variant">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-12 md:col-span-6 bg-surface-container p-8 rounded-xl border border-outline-variant">
+             <h3 class="text-lg font-bold text-on-surface mb-8">Fordeling etter status</h3>
+            <div class="space-y-6">
+              <div class="space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                   <span class="font-semibold">Åpen</span>
+                  <span id="analyticsStatusOpenCount" class="text-on-surface-variant">0</span>
+                </div>
+                <div class="h-2.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div id="analyticsStatusOpenBar" class="h-full bg-red-400 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                   <span class="font-semibold">Under arbeid</span>
+                  <span id="analyticsStatusProgressCount" class="text-on-surface-variant">0</span>
+                </div>
+                <div class="h-2.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div id="analyticsStatusProgressBar" class="h-full bg-blue-400 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                   <span class="font-semibold">Løst</span>
+                  <span id="analyticsStatusResolvedCount" class="text-on-surface-variant">0</span>
+                </div>
+                <div class="h-2.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div id="analyticsStatusResolvedBar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-12 md:col-span-6 bg-surface-container p-8 rounded-xl border border-outline-variant">
+             <h3 class="text-lg font-bold text-on-surface mb-8">Driftsvarsler</h3>
+            <div id="analyticsAlerts" class="space-y-6"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="/script.js"></script>
+  </body>
+</html>

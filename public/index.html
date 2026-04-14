@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="dark" lang="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SupportCenter Innlogging</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              background: "#09090B",
+              surface: "#09090B",
+              "surface-dim": "#09090B",
+              "surface-variant": "#27272A",
+              "surface-container": "#18181B",
+              "surface-container-high": "#202023",
+              "surface-container-highest": "#2D2D30",
+              "on-surface": "#F4F4F5",
+              "on-surface-variant": "#94A3B8",
+              "outline-variant": "#27272A",
+              primary: "#3B82F6"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .message {
+        display: none;
+        margin-top: 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .message.show {
+        display: block;
+      }
+
+      .message.success {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: #86efac;
+      }
+
+      .message.error {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface antialiased min-h-screen">
+    <header
+      class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/50"
+    >
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1"
+            >confirmation_number</span
+          >
+        </span>
+        <span class="text-xl font-bold tracking-tight text-white">SupportCenter</span>
+      </div>
+      <a
+        href="/tickets.html"
+        class="hidden sm:inline-flex items-center gap-2 text-on-surface-variant hover:text-white text-sm font-semibold transition-colors"
+      >
+        <span class="material-symbols-outlined text-base">travel_explore</span>
+        Se saker
+      </a>
+    </header>
+
+    <main class="min-h-screen flex items-center justify-center px-4 pt-20 pb-8 bg-surface">
+      <section class="w-full max-w-md bg-surface-container rounded-2xl border border-outline-variant/40 shadow-xl p-7">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold text-white tracking-tight">Logg inn i SupportCenter</h1>
+          <p class="text-on-surface-variant text-sm mt-1">Sikker tilgang til supportarbeidsområdet ditt.</p>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="space-y-4">
+            <div>
+              <label for="username" class="block text-sm font-semibold text-on-surface-variant mb-2">Brukernavn</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                maxlength="50"
+                placeholder="student"
+                class="w-full bg-surface-variant/50 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                required
+              />
+            </div>
+            <div>
+              <label for="password" class="block text-sm font-semibold text-on-surface-variant mb-2">Passord</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                maxlength="120"
+                placeholder="••••••••"
+                class="w-full bg-surface-variant/50 text-on-surface border border-outline-variant/50 rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="loginBtn"
+            class="mt-5 w-full bg-white text-black px-4 py-2.5 rounded-lg hover:bg-zinc-200 transition-all text-sm font-bold"
+          >
+            Logg inn
+          </button>
+          <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-outline-variant/40 text-sm">
+          <p class="text-on-surface-variant"><strong class="text-on-surface">Demobruker:</strong> student / student123</p>
+          <p class="text-on-surface-variant mt-1"><strong class="text-on-surface">Demoadministrator:</strong> admin / admin123</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

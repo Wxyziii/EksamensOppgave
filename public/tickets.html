@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html class="dark" lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mine saker - SupportCenter</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              surface: "#09090B",
+              "surface-dim": "#09090B",
+              "surface-variant": "#27272A",
+              "surface-container": "#18181B",
+              "surface-container-high": "#202023",
+              "on-surface": "#F4F4F5",
+              "on-surface-variant": "#94A3B8",
+              "outline-variant": "#27272A"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface antialiased">
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/50">
+      <div class="flex items-center gap-10">
+        <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1">confirmation_number</span>
+          </span>
+          SupportCenter
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:block text-right">
+          <p id="ticketsUserInfo" class="m-0 text-sm font-semibold text-white"></p>
+        </div>
+        <button id="ticketsLogoutBtn" class="bg-white text-black px-3 py-2 rounded-lg hover:bg-zinc-200 transition-all text-xs font-bold">
+          Logg ut
+        </button>
+      </div>
+    </header>
+
+    <aside class="fixed left-0 top-16 bottom-0 w-64 flex flex-col py-6 bg-surface-dim border-r border-outline-variant/50 text-sm">
+      <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 text-on-surface-variant px-4 py-2.5 rounded-lg hover:bg-surface-variant/50 hover:text-white transition-all" href="/dashboard.html">
+          <span class="material-symbols-outlined text-[20px]">dashboard</span>
+          <span>Dashbord</span>
+        </a>
+        <a class="flex items-center gap-3 bg-blue-500/10 text-blue-400 px-4 py-2.5 rounded-lg font-semibold transition-all" href="/tickets.html">
+          <span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+          <span>Saker</span>
+        </a>
+        <a class="flex items-center gap-3 text-on-surface-variant px-4 py-2.5 rounded-lg hover:bg-surface-variant/50 hover:text-white transition-all" href="/analytics.html">
+          <span class="material-symbols-outlined text-[20px]">analytics</span>
+          <span>Analyse</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="ml-64 mt-16 p-8 min-h-[calc(100vh-64px)] bg-surface">
+      <div class="mb-6">
+        <h1 id="myTicketsTitle" class="text-3xl font-bold text-white tracking-tight mb-1">Mine saker</h1>
+        <p id="myTicketsSubtitle" class="text-on-surface-variant text-sm font-medium">
+          Alle saker du har sendt inn med gjeldende status. Klikk på en sak for å åpne fullstendige detaljer.
+        </p>
+      </div>
+
+      <section class="bg-surface-container rounded-2xl overflow-hidden border border-outline-variant/30 shadow-xl">
+        <div class="px-6 py-5 flex items-center justify-between border-b border-outline-variant/30">
+          <h2 id="myTicketsSectionTitle" class="font-bold text-lg text-white">Innsendte saker</h2>
+          <button id="myTicketsRefreshBtn" class="bg-surface-container-high border border-outline-variant/50 px-4 py-2 rounded-lg text-on-surface hover:bg-surface-variant transition-all text-sm font-semibold">
+            Oppdater
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="text-[10px] font-bold text-on-surface-variant bg-surface-container-high/50 uppercase tracking-[0.1em]">
+              <tr>
+                <th class="px-6 py-4">Emne</th>
+                <th class="px-6 py-4">Status</th>
+                <th class="px-6 py-4">Prioritet</th>
+                <th class="px-6 py-4">Opprettet</th>
+                <th class="px-6 py-4 text-right">Handling</th>
+              </tr>
+            </thead>
+            <tbody id="myTicketsList" class="divide-y divide-outline-variant/20"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
