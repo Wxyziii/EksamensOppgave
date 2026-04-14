@@ -1,91 +1,133 @@
-# Ubuntu Server Setup Guide (for this project)
+# Ubuntu Server Setup Guide (Beginner-Friendly)
 
-This project is currently built for **SQLite only** (`sqlite3` package + `tickets.db` file in project root).  
-To make everything work correctly **right now**, use **SQLite**.
+This guide is written for complete beginners. Follow it step by step, in order, and copy/paste commands exactly.
 
----
+For maximum simplicity, this version runs the app as **root**.
 
-## 1. Which database should you use?
-
-Use **SQLite** for this codebase.
-
-| Option | Works with current code | Complexity | Recommendation |
-|---|---|---|---|
-| SQLite | Yes | Low | **Use this** |
-| MySQL | No (without code changes) | Medium/High | Only if you refactor backend |
-
-Why: `server.js` opens `tickets.db` directly and uses SQLite-specific behavior (`PRAGMA`, migration checks, SQL date functions).
+**Important:** This project currently uses **SQLite** (`tickets.db`). Do **not** switch to MySQL unless you also rewrite backend code.
 
 ---
 
-## 2. Ubuntu server setup (22.04/24.04)
+## Install everything first (only install step)
 
-## 2.1 Update system
+If you want to download everything needed for the full guide right away, run this first:
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y curl ufw
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y curl ufw build-essential sqlite3 nginx git nano openssh-server
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
 ```
 
-## 2.2 Install Node.js LTS (20.x)
+Quick check:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs build-essential
 node -v
 npm -v
+sqlite3 --version
+nginx -v
+git --version
+sudo systemctl enable ssh
+sudo systemctl start ssh
+sudo systemctl status ssh
+sudo ufw allow OpenSSH
+sudo ufw reload
 ```
 
-## 2.3 Create app user and app folder
+If you run this section, you can skip package install commands later and move straight to setup steps.
+All install commands are intentionally only in this top section.
+
+---
+
+## 0. Before you start
+
+You need:
+
+1. An Ubuntu server (22.04 or 24.04).
+2. The server IP address (example: `203.0.113.10`).
+3. A user on the server with `sudo` access.
+4. Your project files (at least `server.js`, `package.json`, `public/`).
+
+In this guide, replace:
+
+- `YOUR_SERVER_IP` with your server IP
+- `YOUR_USERNAME` with your SSH username
+- `CHANGE_THIS_SECRET` with a long random secret
+- `YOUR_DOMAIN_OR_SERVER_IP` with your domain (or IP if no domain yet)
+
+---
+
+## 1. Connect to your Ubuntu server
+
+From your own computer terminal/PowerShell:
 
 ```bash
-sudo adduser --system --group --home /opt/support-app supportapp
+ssh YOUR_USERNAME@YOUR_SERVER_IP
+```
+
+If this is your first time connecting, type `yes` and press Enter.
+
+---
+
+## 2. Create app folder
+
+Run:
+
+```bash
 sudo mkdir -p /opt/support-app
-sudo chown -R supportapp:supportapp /opt/support-app
 ```
 
-## 2.4 Copy project files
+This keeps setup simple (single root-owned app folder).
 
-Copy your project (including `package.json`, `server.js`, `public/`) to `/opt/support-app`.
+---
 
+## 3. Upload your project files
 
-Example from your local machine:
+### Option A (easy): SCP from your local machine
+
+From your own computer (not inside SSH session):
 
 ```bash
-scp -r ./Eksamen/* user@YOUR_SERVER_IP:/opt/support-app/
+scp -r ./Eksamen/* YOUR_USERNAME@YOUR_SERVER_IP:/opt/support-app/
 ```
 
-Then on server:
+### Option B: Git clone on server
+
+If your code is in GitHub, you can clone directly:
 
 ```bash
-sudo chown -R supportapp:supportapp /opt/support-app
+cd /opt
+sudo git clone YOUR_REPO_URL support-app
+```
+
+After upload/clone, on the server run:
+
+```bash
 cd /opt/support-app
-sudo -u supportapp npm ci --omit=dev
+sudo npm ci --omit=dev
 ```
 
 ---
 
-## 3. SQLite setup (recommended and fully compatible)
+## 4. SQLite setup (required for this project)
 
-## 3.1 Install sqlite tools (optional but useful)
+`sqlite3` was installed in the top section.
 
-```bash
-sudo apt install -y sqlite3
-```
+How it works in this app:
 
-## 3.2 Database file behavior
+- Database file path: `/opt/support-app/tickets.db`
+- If the file does not exist, the app creates it on first start
+- Root must be able to write to `/opt/support-app` (default on Ubuntu)
 
-- The app uses: `/opt/support-app/tickets.db`
-- If the file does not exist, app creates it automatically on first start.
-- Make sure app user can write in `/opt/support-app`.
-
-Check permissions:
+Permission check:
 
 ```bash
-sudo -u supportapp touch /opt/support-app/.write-test && sudo -u supportapp rm /opt/support-app/.write-test
+sudo touch /opt/support-app/.write-test
+sudo rm /opt/support-app/.write-test
 ```
 
-## 3.3 Quick backup command
+Create a backup anytime:
 
 ```bash
 sqlite3 /opt/support-app/tickets.db ".backup '/opt/support-app/tickets-backup-$(date +%F-%H%M).db'"
@@ -93,7 +135,7 @@ sqlite3 /opt/support-app/tickets.db ".backup '/opt/support-app/tickets-backup-$(
 
 ---
 
-## 4. Run app as a service (systemd)
+## 5. Create a systemd service (auto-start on reboot)
 
 Create service file:
 
@@ -101,7 +143,7 @@ Create service file:
 sudo nano /etc/systemd/system/support-app.service
 ```
 
-Paste:
+Paste this:
 
 ```ini
 [Unit]
@@ -110,11 +152,11 @@ After=network.target
 
 [Service]
 Type=simple
-User=supportapp
-Group=supportapp
+User=root
+Group=root
 WorkingDirectory=/opt/support-app
 Environment=NODE_ENV=production
-Environment=SESSION_SECRET=CHANGE_THIS_TO_A_LONG_RANDOM_SECRET
+Environment=SESSION_SECRET=CHANGE_THIS_SECRET
 ExecStart=/usr/bin/node /opt/support-app/server.js
 Restart=always
 RestartSec=3
@@ -123,7 +165,12 @@ RestartSec=3
 WantedBy=multi-user.target
 ```
 
-Enable and start:
+Save and exit in nano:
+
+1. Press `Ctrl+O`, then Enter (save)
+2. Press `Ctrl+X` (exit)
+
+Enable and start service:
 
 ```bash
 sudo systemctl daemon-reload
@@ -132,42 +179,54 @@ sudo systemctl start support-app
 sudo systemctl status support-app --no-pager
 ```
 
-View logs:
+For live logs:
 
 ```bash
 journalctl -u support-app -f
 ```
 
+Press `Ctrl+C` to exit logs.
+
 ---
 
-## 5. Network / firewall
+## 6. Open firewall ports
 
-App listens on port **3000**.
+Your app uses port `3000` directly (or port `80` if you use Nginx).
+
+Run:
 
 ```bash
 sudo ufw allow OpenSSH
 sudo ufw allow 3000/tcp
+sudo ufw allow 80/tcp
 sudo ufw enable
 sudo ufw status
 ```
 
-Test from server:
+---
+
+## 7. Quick app test
+
+From the server:
 
 ```bash
 curl -I http://127.0.0.1:3000
 ```
 
+If running, you should get an HTTP response line (`HTTP/1.1 ...`).
+
+From your browser:
+
+- `http://YOUR_SERVER_IP:3000` (without Nginx)
+- or `http://YOUR_DOMAIN_OR_SERVER_IP` (with Nginx)
+
 ---
 
-## 6. (Recommended) Put Nginx in front
+## 8. (Recommended) Put Nginx in front
 
-Install:
+Nginx was installed in the top section.
 
-```bash
-sudo apt install -y nginx
-```
-
-Create reverse proxy config:
+Create config:
 
 ```bash
 sudo nano /etc/nginx/sites-available/support-app
@@ -193,7 +252,7 @@ server {
 }
 ```
 
-Enable site:
+Enable site and restart Nginx:
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/support-app /etc/nginx/sites-enabled/support-app
@@ -201,55 +260,53 @@ sudo nginx -t
 sudo systemctl restart nginx
 ```
 
-Then open `http://YOUR_DOMAIN_OR_SERVER_IP`.
+Then open:
+
+```text
+http://YOUR_DOMAIN_OR_SERVER_IP
+```
 
 ---
 
-## 7. First login and sanity check
+## 9. First login
 
-The app auto-creates demo users:
+The app creates demo users automatically:
 
-- `student / student123` (user)
-- `admin / admin123` (admin)
+- `student / student123` (normal user)
+- `admin / admin123` (admin user)
 
-After login, submit a ticket and confirm:
+After login, test this flow:
 
-1. Ticket appears in list
-2. Admin can claim ticket
-3. Admin can change status/priority
-4. Comments save correctly
+1. Create a ticket as `student`.
+2. Log in as `admin`.
+3. Claim the ticket.
+4. Change status and priority.
+5. Add a comment.
 
 ---
 
-## 8. MySQL setup (only if you plan to refactor code)
+## 10. Basic troubleshooting
 
-You can install MySQL server now, but **this app will not use it until backend code is changed**.
-
-Install MySQL:
+If the app is not reachable:
 
 ```bash
-sudo apt install -y mysql-server
-sudo mysql_secure_installation
+sudo systemctl status support-app --no-pager
+journalctl -u support-app -n 100 --no-pager
+sudo ufw status
 ```
 
-Create database and user:
+If `npm ci` fails, confirm you are in the correct folder:
 
 ```bash
-sudo mysql -e "CREATE DATABASE support_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-sudo mysql -e "CREATE USER 'support_user'@'localhost' IDENTIFIED BY 'STRONG_PASSWORD_HERE';"
-sudo mysql -e "GRANT ALL PRIVILEGES ON support_app.* TO 'support_user'@'localhost'; FLUSH PRIVILEGES;"
+cd /opt/support-app
+ls
 ```
 
-To actually switch this app to MySQL later, you must:
-
-1. Replace `sqlite3` with `mysql2` (or an ORM)
-2. Rewrite DB helper functions and initialization/migrations
-3. Convert SQLite-specific SQL (`PRAGMA`, `DATE('now')`, etc.) to MySQL equivalents
-4. Add MySQL connection env vars and update deployment config
+You should see `package.json` in that folder.
 
 ---
 
 ## Final recommendation
 
-For your current project, deploy with **SQLite**.  
-It is the only option that works with the existing code without backend refactoring.
+For this project, deploy with **SQLite** only.  
+It is the only database supported by the current backend code.
